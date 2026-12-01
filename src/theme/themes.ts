@@ -1,3 +1,5 @@
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+
 // Styly aplikace. Každý styl mění barvy appky, šachovnici, figurky, fonty a humor.
 export interface BoardColors {
   id: string;
@@ -105,4 +107,9 @@ export function applyTheme(t: Theme) {
     root.style.setProperty('--' + k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase()), v);
   }
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t.colors.bg);
+  if (Capacitor.isNativePlatform()) {
+    // světlé pozadí => tmavé ikony ve stavovém řádku
+    const light = parseInt(t.colors.bg.slice(1, 3), 16) > 160;
+    SystemBars.setStyle({ style: light ? SystemBarsStyle.Light : SystemBarsStyle.Dark }).catch(() => undefined);
+  }
 }

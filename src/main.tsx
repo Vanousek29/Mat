@@ -1,5 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Capacitor } from '@capacitor/core';
 import { registerSW } from 'virtual:pwa-register';
 import '@fontsource/nunito-sans/400.css';
 import '@fontsource/nunito-sans/700.css';
@@ -17,7 +18,8 @@ import '@fontsource/space-grotesk/700.css';
 import './index.css';
 import App from './App.tsx';
 
-registerSW({ immediate: true });
+// V APK jsou soubory přímo v aplikaci, service worker je potřeba jen pro web
+if (!Capacitor.isNativePlatform()) registerSW({ immediate: true });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

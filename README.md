@@ -40,7 +40,7 @@ npm run preview  # náhled buildu
 
 ## Technologie
 
-- **Vite + React + TypeScript**, PWA (`vite-plugin-pwa`) – po prvním otevření se vše uloží do cache a appka jede offline; jde „přidat na plochu“
+- **Vite + React + TypeScript**, Android přes **Capacitor**, na webu PWA (`vite-plugin-pwa`) – po prvním otevření se vše uloží do cache a appka jede offline; jde „přidat na plochu“
 - **chess.js** – pravidla
 - **Stockfish 19 lite (WASM, single-thread)** ve Web Workeru – boti, nápověda, analýza. Single-thread verze nepotřebuje speciální hlavičky, takže běží i na GitHub Pages
 - Fonty jsou přibalené přes `@fontsource` (fungují offline)
@@ -61,10 +61,20 @@ design/        původní návrhy z Claude Design (obrazovky + SVG figurky)
 
 Nový styl = přidat položku do `THEMES` v `src/theme/themes.ts` (+ případně CSS úpravy `[data-theme='…']` v `src/index.css`).
 
-## Nasazení
+## Android APK
 
-GitHub Actions (`.github/workflows/deploy.yml`) při každém pushi do `main` udělá build a nasadí ho na GitHub Pages.
-Jednorázově je potřeba zapnout: **Settings → Pages → Source: GitHub Actions**.
+Appka je zabalená přes **Capacitor** (složka `android/`). APK se staví v GitHub Actions (`.github/workflows/android.yml`), Android Studio není potřeba:
+
+- každý push do `main` → APK jako artifact v záložce **Actions**
+- tag `v*` (např. `v0.1.0`) → **Release** s `Mat-<verze>.apk` ke stažení
+
+Nová verze: zvýšit `version` v `package.json`, commit, pak `git tag v0.2.0 && git push --tags`.
+
+**Podpis:** klíč není v repu. Workflow ho bere z GitHub Secrets (Settings → Secrets and variables → Actions):
+`ANDROID_KEYSTORE_BASE64` (keystore v base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+Bez nich se postaví debug APK – jde nainstalovat, ale další verze se přes ni nenainstaluje (každý build má jiný klíč). Keystore si dobře zálohuj, bez něj nejde vydat aktualizaci.
+
+Lokálně (s Android SDK): `npm run android:sync` a pak `cd android && ./gradlew assembleRelease` (podpis přes `android/keystore/keystore.properties`, který je v `.gitignore`).
 
 ## Další kroky
 
@@ -72,4 +82,3 @@ Jednorázově je potřeba zapnout: **Settings → Pages → Source: GitHub Actio
 - [ ] Chat a rychlé hlášky (GG, LOL, Bruh…), nabídka remízy, odveta, vzdání online
 - [ ] Víc úloh (import z databáze Lichess puzzles)
 - [ ] Zvuky a animace tahů
-- [ ] Android APK přes Capacitor
