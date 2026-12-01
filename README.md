@@ -66,9 +66,9 @@ Nový styl = přidat položku do `THEMES` v `src/theme/themes.ts` (+ případně
 Appka je zabalená přes **Capacitor** (složka `android/`). APK se staví v GitHub Actions (`.github/workflows/android.yml`), Android Studio není potřeba:
 
 - každý push do `main` → APK jako artifact v záložce **Actions**
-- tag `v*` (např. `v0.1.0`) → **Release** s `Mat-<verze>.apk` ke stažení
+- **Release**: Actions → *Android APK* → *Run workflow* → zaškrtnout **Vydat release**. Vytvoří tag `v<verze z package.json>` a release s `Mat-<verze>.apk`. (Funguje i push tagu `v*`.)
 
-Nová verze: zvýšit `version` v `package.json`, commit, pak `git tag v0.2.0 && git push --tags`.
+Nová verze: zvýšit `version` v `package.json`, pushnout a spustit workflow s „Vydat release“.
 
 **Podpis:** klíč není v repu. Workflow ho bere z GitHub Secrets (Settings → Secrets and variables → Actions):
 `ANDROID_KEYSTORE_BASE64` (keystore v base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
