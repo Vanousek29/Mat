@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hra – Kreslený</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#1E1B3A}a:hover{color:#5A2BD9}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#FFF3D6;color:#1E1B3A;font-family:Fredoka,sans-serif;display:flex;flex-direction:column;background-image:radial-gradient(#F7DFA3 2px,transparent 2px);background-size:22px 22px">
+<header style="display:flex;align-items:center;justify-content:space-between;padding:16px 16px 6px">
+<a href="Main.dc.html" aria-label="Zpět" style="width:44px;height:44px;border:3px solid #1E1B3A;border-radius:14px;background:#FFFFFF;box-shadow:3px 3px 0 #1E1B3A;display:flex;align-items:center;justify-content:center;box-sizing:border-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
+<div style="background:#FF6FA8;border:3px solid #1E1B3A;border-radius:999px;padding:6px 16px;font-size:18px;font-weight:700;box-shadow:3px 3px 0 #1E1B3A;transform:rotate(-2deg)">Kreslený mód!</div>
+<button aria-label="Zvuky" style="width:44px;height:44px;border:3px solid #1E1B3A;border-radius:14px;background:#FFD84D;box-shadow:3px 3px 0 #1E1B3A;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E1B3A" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M19 6a8 8 0 010 12"></path></svg></button>
+</header>
+<div style="display:flex;align-items:flex-start;gap:10px;padding:10px 16px 6px">
+<div style="width:52px;height:52px;flex:none;border:3px solid #1E1B3A;border-radius:50%;background:#C8A26B;display:flex;align-items:center;justify-content:center;font-size:30px;box-sizing:border-box">♜</div>
+<div style="display:flex;flex-direction:column;gap:4px">
+<div style="font-size:15px;font-weight:700">Bot Bramborák <span style="font-weight:500;color:#5A5577">· IQ: brambora</span></div>
+<div style="background:#FFFFFF;border:3px solid #1E1B3A;border-radius:4px 16px 16px 16px;padding:8px 12px;font-size:15px;font-weight:600">Počkej… kam zmizel můj kůň?!</div>
+</div>
+</div>
+<div style="padding:8px 16px">
+<div style="border:4px solid #1E1B3A;border-radius:18px;overflow:hidden;box-shadow:6px 6px 0 #1E1B3A;width:350px;box-sizing:border-box">
+<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:342px;height:342px">
+<sc-for list="{{sq}}" as="s" hint-placeholder-count="64">
+<div style="{{s.st}}">{{s.g}}</div>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="width:44px;height:44px;border:3px solid #1E1B3A;border-radius:50%;background:#7FE0C4;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;box-sizing:border-box">Š</div>
+<div>
+<div style="font-size:16px;font-weight:700">Štěpán</div>
+<div style="font-size:13px;font-weight:600;color:#5A5577">sebral 3 figurky</div>
+</div>
+</div>
+<div style="background:#FFD84D;border:3px solid #1E1B3A;border-radius:14px;padding:4px 12px;font-size:22px;font-weight:700;box-shadow:3px 3px 0 #1E1B3A">5:20</div>
+</div>
+<div style="padding:10px 16px 0;display:flex;flex-direction:column;gap:8px">
+<div style="font-size:14px;font-weight:700">Rychlé hlášky</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{tags}}" as="t" hint-placeholder-count="5">
+<button style="{{t.st}}">{{t.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="flex:1"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 16px 26px">
+<button style="min-height:52px;border:3px solid #1E1B3A;border-radius:16px;background:#FFFFFF;box-shadow:3px 3px 0 #1E1B3A;font-size:16px;font-weight:700;color:#1E1B3A">Zpět tah</button>
+<button style="min-height:52px;border:3px solid #1E1B3A;border-radius:16px;background:#7FE0C4;box-shadow:3px 3px 0 #1E1B3A;font-size:16px;font-weight:700;color:#1E1B3A">Nápověda</button>
+<button style="min-height:52px;border:3px solid #1E1B3A;border-radius:16px;background:#FF6FA8;box-shadow:3px 3px 0 #1E1B3A;font-size:16px;font-weight:700;color:#1E1B3A">Vzdát se</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"light":{"editor":"color","default":"#FFE88A"},"dark":{"editor":"color","default":"#FF9BC4"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = this.props.light ?? '#FFE88A', D = this.props.dark ?? '#FF9BC4';
+    const rows = ['r.bqk..r', 'ppp..ppp', '..p.....', '....p...', '..B.P.n.', '.....Q..', 'PPPP.PPP', 'RNB.K..R'];
+    const G = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' };
+    const hl = { '5,5': 1, '7,3': 1 };
+    const sq = [];
+    rows.forEach((row, r) => row.split('').forEach((ch, c) => {
+      const light = (r + c) % 2 === 0;
+      let bg = light ? L : D;
+      if (hl[r + ',' + c]) bg = '#9EE6FF';
+      const white = ch !== '.' && ch === ch.toUpperCase();
+      sq.push({
+        g: ch === '.' ? '' : G[ch.toLowerCase()],
+        st: 'background:' + bg + ';display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1;' +
+          (white ? 'color:#FFFFFF;-webkit-text-stroke:2px #1E1B3A' : 'color:#5A2BD9;-webkit-text-stroke:1.5px #1E1B3A')
+      });
+    }));
+    const cols = ['#FFFFFF', '#FFD84D', '#7FE0C4', '#FF6FA8', '#B9A4FF'];
+    const tags = ['GG', 'LOL', 'Bruh', 'To byl plán', 'Ups'].map((label, i) => ({
+      label,
+      st: 'min-height:44px;padding:0 14px;border:3px solid #1E1B3A;border-radius:999px;background:' + cols[i] + ';font-size:15px;font-weight:700;color:#1E1B3A;transform:rotate(' + (i % 2 ? 2 : -2) + 'deg)'
+    }));
+    return { sq, tags };
+  }
+}
+</script>
+</body>
+</html>

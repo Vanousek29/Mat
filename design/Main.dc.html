@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Domů – Klasik</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800;900&display=swap">
+<style>
+body{margin:0}
+a{color:#9BD67E}a:hover{color:#C3EBAE}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#23262A;color:#F2F2F0;font-family:'Nunito Sans',sans-serif;display:flex;flex-direction:column">
+<header style="display:flex;align-items:center;justify-content:space-between;padding:20px 16px 12px">
+<div style="display:flex;align-items:center;gap:10px">
+<div style="width:40px;height:40px;border-radius:10px;background:{{accent}};color:#12240B;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:1">♞</div>
+<div style="font-size:26px;font-weight:900;letter-spacing:-0.5px">Mat.</div>
+</div>
+<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:#2E3237;font-size:13px;font-weight:700;color:#C9CED4">
+<span style="width:8px;height:8px;border-radius:50%;background:#E0A93B"></span>Offline režim</div>
+</header>
+<main style="flex:1;display:flex;flex-direction:column;gap:12px;padding:4px 16px 12px">
+<div style="background:#2E3237;border-radius:14px;padding:14px;display:flex;align-items:center;justify-content:space-between;gap:12px">
+<div style="display:flex;flex-direction:column;gap:2px">
+<div style="font-size:12px;font-weight:800;color:#A9AFB6;text-transform:uppercase;letter-spacing:0.8px">Rozehraná partie</div>
+<div style="font-size:16px;font-weight:800">Ty vs Bot Honza</div>
+<div style="font-size:13px;color:#A9AFB6">Úroveň 6 · tah 14 · jsi na tahu</div>
+</div>
+<button style="border:0;border-radius:10px;padding:12px 16px;background:#3A3F45;color:#F2F2F0;font-size:14px;font-weight:800;min-height:44px">Pokračovat</button>
+</div>
+<button style="border:0;border-radius:14px;padding:18px 16px;background:{{accent}};color:#12240B;text-align:left;display:flex;align-items:center;gap:14px;box-shadow:0 5px 0 #3E7A27">
+<span style="font-size:40px;line-height:1">♚</span>
+<span style="display:flex;flex-direction:column;gap:2px">
+<span style="font-size:20px;font-weight:900">Hrát proti počítači</span>
+<span style="font-size:13px;font-weight:700">Offline · 12 botů od začátečníka po velmistra</span>
+</span>
+</button>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+<button style="border:0;border-radius:14px;padding:14px;background:#2E3237;color:#F2F2F0;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:104px">
+<span style="font-size:26px;line-height:1">♔♚</span>
+<span style="font-size:15px;font-weight:800">2 hráči, 1 mobil</span>
+<span style="font-size:12px;color:#A9AFB6;font-weight:700">Offline</span>
+</button>
+<button style="border:0;border-radius:14px;padding:14px;background:#2E3237;color:#F2F2F0;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:104px">
+<span style="font-size:26px;line-height:1">♞</span>
+<span style="font-size:15px;font-weight:800">Úlohy</span>
+<span style="font-size:12px;color:#A9AFB6;font-weight:700">Offline · denní úloha</span>
+</button>
+<button style="border:0;border-radius:14px;padding:14px;background:#2E3237;color:#F2F2F0;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:104px">
+<span style="font-size:26px;line-height:1">♝</span>
+<span style="font-size:15px;font-weight:800">Analýza partie</span>
+<span style="font-size:12px;color:#A9AFB6;font-weight:700">Offline · engine v mobilu</span>
+</button>
+<button style="border:0;border-radius:14px;padding:14px;background:#2E3237;color:#F2F2F0;text-align:left;display:flex;flex-direction:column;gap:6px;min-height:104px">
+<span style="font-size:26px;line-height:1">♛</span>
+<span style="font-size:15px;font-weight:800">Online s kamarády</span>
+<span style="font-size:12px;color:#A9AFB6;font-weight:700">3 kamarádi online</span>
+</button>
+</div>
+<div style="background:#2E3237;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px">
+<div style="display:flex;justify-content:space-between;align-items:center">
+<div style="font-size:15px;font-weight:800">Styl aplikace</div>
+<a href="#" style="font-size:13px;font-weight:800;text-decoration:none">Všechny styly</a>
+</div>
+<div style="display:flex;justify-content:space-between">
+<sc-for list="{{styles}}" as="s" hint-placeholder-count="5">
+<div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:62px">
+<div style="{{s.sw}}"></div>
+<div style="font-size:12px;font-weight:700;color:#C9CED4">{{s.name}}</div>
+</div>
+</sc-for>
+</div>
+</div>
+</main>
+<nav style="display:flex;justify-content:space-around;padding:10px 8px 24px;background:#1B1E21;border-top:1px solid #33373C">
+<sc-for list="{{nav}}" as="n" hint-placeholder-count="5">
+<a href="#" style="{{n.st}}"><span style="font-size:22px;line-height:1">{{n.g}}</span>{{n.label}}</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#6DBF4B","options":["#6DBF4B","#4BA3BF","#D9A441","#C25B8A"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (a, b, on) => 'width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,' + a + ' 50%,' + b + ' 50%);' + (on ? 'outline:3px solid #6DBF4B;outline-offset:2px' : 'outline:1px solid #44494F');
+    const styles = [
+      { name: 'Klasik', sw: sw('#E9E4D4', '#7A9A5C', true) },
+      { name: 'Velmistr', sw: sw('#C9A961', '#14161A') },
+      { name: 'Dřevo', sw: sw('#E8C99B', '#A0693B') },
+      { name: 'Kreslený', sw: sw('#FFD84D', '#FF6FA8') },
+      { name: 'Retro', sw: sw('#39FF6A', '#0B1A0E') }
+    ];
+    const nav = [['♟', 'Hrát', 1], ['♞', 'Úlohy'], ['♔', 'Přátelé'], ['♝', 'Styly'], ['♚', 'Profil']].map(([g, label, on]) => ({
+      g, label,
+      st: 'display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;min-height:44px;text-decoration:none;font-size:11px;font-weight:800;color:' + (on ? '#9BD67E' : '#A9AFB6')
+    }));
+    return { accent: this.props.accent ?? '#6DBF4B', styles, nav };
+  }
+}
+</script>
+</body>
+</html>

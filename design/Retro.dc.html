@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Hra – Retro 8-bit</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
+<style>
+body{margin:0}
+a{color:#39FF6A}a:hover{color:#B6FFC8}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;background:#081109;color:#39FF6A;font-family:'Press Start 2P',monospace;display:flex;flex-direction:column;background-image:repeating-linear-gradient(0deg,rgba(57,255,106,0.05) 0 2px,transparent 2px 4px)">
+<header style="display:flex;align-items:center;justify-content:space-between;padding:20px 16px 10px;font-size:11px">
+<a href="Main.dc.html" style="min-height:44px;display:flex;align-items:center;text-decoration:none">&lt; MENU</a>
+<div style="color:#FFE14D">HI 02450</div>
+<div>1UP 00380</div>
+</header>
+<div style="text-align:center;padding:6px 16px 14px">
+<div style="font-size:20px;line-height:1.4;text-shadow:3px 3px 0 #0E5A22">ŠACHY 3000</div>
+<div style="font-size:10px;color:#FFE14D;margin-top:8px">P1 VS CPU · LEVEL 04</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 8px;font-size:11px">
+<div>CPU <span style="color:#FF5C8A">♥♥♥</span></div>
+<div style="border:2px solid #39FF6A;padding:6px 8px">06:30</div>
+</div>
+<div style="padding:0 16px">
+<div style="border:4px solid #39FF6A;box-shadow:0 0 0 4px #081109,0 0 0 8px #0E5A22;width:358px;box-sizing:border-box">
+<div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:350px;height:350px">
+<sc-for list="{{sq}}" as="s" hint-placeholder-count="64">
+<div style="{{s.st}}">{{s.g}}</div>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px;font-size:11px">
+<div>P1 ŠTĚPÁN <span style="color:#FF5C8A">♥♥♥</span></div>
+<div style="border:2px solid #FFE14D;color:#FFE14D;padding:6px 8px">07:12</div>
+</div>
+<div style="margin:6px 16px 0;border:2px dashed #1F7A3A;padding:10px;font-size:10px;line-height:1.8">
+&gt; CPU: TVŮJ PĚŠEC JE MŮJ!<br>&gt; P1: TO SE JEŠTĚ UVIDÍ_
+</div>
+<div style="flex:1"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px 16px 14px">
+<button style="min-height:48px;border:3px solid #39FF6A;background:#081109;color:#39FF6A;font-size:10px;box-shadow:4px 4px 0 #0E5A22">ZPĚT</button>
+<button style="min-height:48px;border:3px solid #FFE14D;background:#FFE14D;color:#081109;font-size:10px;box-shadow:4px 4px 0 #8A7A1F">TIP</button>
+<button style="min-height:48px;border:3px solid #FF5C8A;background:#081109;color:#FF5C8A;font-size:10px;box-shadow:4px 4px 0 #6B1F35">GAME OVER</button>
+</div>
+<div style="text-align:center;font-size:10px;padding:4px 0 24px;color:#FFE14D">PRESS START · INSERT COIN</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"light":{"editor":"color","default":"#1F7A3A"},"dark":{"editor":"color","default":"#0E3A1A"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const L = this.props.light ?? '#1F7A3A', D = this.props.dark ?? '#0E3A1A';
+    const rows = ['rnbqkb.r', 'ppp..ppp', '.....n..', '...pp...', '...PP...', '..N.....', 'PPP..PPP', 'R.BQKBNR'];
+    const G = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟︎' };
+    const hl = { '0,6': 1, '2,5': 1 };
+    const sq = [];
+    rows.forEach((row, r) => row.split('').forEach((ch, c) => {
+      const light = (r + c) % 2 === 0;
+      let bg = light ? L : D;
+      if (hl[r + ',' + c]) bg = '#6B6A1A';
+      const white = ch !== '.' && ch === ch.toUpperCase();
+      sq.push({
+        g: ch === '.' ? '' : G[ch.toLowerCase()],
+        st: 'background:' + bg + ';display:flex;align-items:center;justify-content:center;font-size:32px;line-height:1;font-family:serif;' +
+          (white ? 'color:#E8FFE0;text-shadow:2px 2px 0 #000' : 'color:#FF5C8A;text-shadow:2px 2px 0 #000')
+      });
+    }));
+    return { sq };
+  }
+}
+</script>
+</body>
+</html>

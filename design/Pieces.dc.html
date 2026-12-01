@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Sady figurek</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;900&family=Cormorant+Garamond:wght@600&family=Fredoka:wght@600&family=Press+Start+2P&display=swap">
+<style>
+body{margin:0}
+a{color:#3E7A27}a:hover{color:#2A5619}
+</style>
+</helmet>
+<div style="width:1200px;height:1060px;box-sizing:border-box;background:#F4F3EF;color:#1A1A1A;font-family:'Nunito Sans',sans-serif;padding:48px;display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end">
+<div>
+<h1 style="margin:0;font-size:40px;font-weight:900;letter-spacing:-1px">Sady figurek</h1>
+<p style="margin:6px 0 0;font-size:16px;color:#55534E">Každá sada jde kombinovat s jakoukoli šachovnicí a stylem appky.</p>
+</div>
+<div style="display:flex;gap:8px;font-size:13px;font-weight:700">
+<span style="padding:6px 12px;border-radius:999px;background:#1A1A1A;color:#F4F3EF">Seriózní</span>
+<span style="padding:6px 12px;border-radius:999px;background:#FF6FA8;color:#1A1A1A">Funny</span>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+<sc-for list="{{sets}}" as="s" hint-placeholder-count="6">
+<div style="{{s.card}}">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+<div style="{{s.nameSt}}">{{s.name}}</div>
+<span style="{{s.tagSt}}">{{s.tag}}</span>
+</div>
+<div style="{{s.descSt}}">{{s.desc}}</div>
+<div style="display:flex;flex-direction:column;border-radius:6px;overflow:hidden;align-self:flex-start">
+<div style="display:flex">
+<sc-for list="{{s.w}}" as="x" hint-placeholder-count="6">
+<div style="{{x.sq}}">
+<svg width="58" height="58" viewBox="0 0 100 100" style="{{x.svg}}" aria-hidden="true">
+<path d="{{x.d}}" fill="{{x.fill}}" stroke="{{x.stroke}}" stroke-width="{{x.sw}}" stroke-linejoin="round" shape-rendering="{{x.sr}}"></path>
+<circle cx="{{x.e1}}" cy="{{x.ey}}" r="{{x.er}}" fill="#FFFFFF" stroke="#1E1B3A" stroke-width="2.5"></circle>
+<circle cx="{{x.e2}}" cy="{{x.ey}}" r="{{x.er}}" fill="#FFFFFF" stroke="#1E1B3A" stroke-width="2.5"></circle>
+<circle cx="{{x.p1}}" cy="{{x.ey}}" r="{{x.pr}}" fill="#1E1B3A"></circle>
+<circle cx="{{x.p2}}" cy="{{x.ey}}" r="{{x.pr}}" fill="#1E1B3A"></circle>
+</svg>
+</div>
+</sc-for>
+</div>
+<div style="display:flex">
+<sc-for list="{{s.b}}" as="x" hint-placeholder-count="6">
+<div style="{{x.sq}}">
+<svg width="58" height="58" viewBox="0 0 100 100" style="{{x.svg}}" aria-hidden="true">
+<path d="{{x.d}}" fill="{{x.fill}}" stroke="{{x.stroke}}" stroke-width="{{x.sw}}" stroke-linejoin="round" shape-rendering="{{x.sr}}"></path>
+<circle cx="{{x.e1}}" cy="{{x.ey}}" r="{{x.er}}" fill="#FFFFFF" stroke="#1E1B3A" stroke-width="2.5"></circle>
+<circle cx="{{x.e2}}" cy="{{x.ey}}" r="{{x.er}}" fill="#FFFFFF" stroke="#1E1B3A" stroke-width="2.5"></circle>
+<circle cx="{{x.p1}}" cy="{{x.ey}}" r="{{x.pr}}" fill="#1E1B3A"></circle>
+<circle cx="{{x.p2}}" cy="{{x.ey}}" r="{{x.pr}}" fill="#1E1B3A"></circle>
+</svg>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = 'M24 80H76Q78 85 76 90H24Q22 85 24 80Z';
+    const classic = {
+      p: 'M38 30a12 12 0 1 0 24 0a12 12 0 1 0-24 0ZM38 46Q50 40 62 46L58 52Q66 70 70 80H30Q34 70 42 52Z' + base,
+      r: 'M28 20H38V28H45V20H55V28H62V20H72V36L64 42V70L70 80H30L36 70V42L28 36Z' + base,
+      b: 'M45 14a5 5 0 1 0 10 0a5 5 0 1 0-10 0ZM50 20Q66 34 62 50Q58 58 50 58Q42 58 38 50Q34 34 50 20ZM36 60H64V65H36ZM40 65Q46 72 34 80H66Q54 72 60 65Z' + base,
+      n: 'M30 80Q32 62 44 52Q36 52 30 56Q24 50 30 42Q40 26 52 22L54 12L60 22Q74 30 72 52Q70 66 70 80Z' + base,
+      q: 'M24 30L36 50L40 24L50 46L60 24L64 50L76 30L68 62H32ZM34 64H66Q60 72 66 80H34Q40 72 34 64Z' + base,
+      k: 'M47 6H53V12H59V18H53V24H47V18H41V12H47ZM50 26Q70 28 66 48L62 62H38L34 48Q30 28 50 26ZM34 64H66Q60 72 66 80H34Q40 72 34 64Z' + base
+    };
+    const geo = {
+      p: 'M34 62a16 16 0 1 0 32 0a16 16 0 1 0-32 0Z',
+      r: 'M28 30H72V86H28Z',
+      b: 'M50 16L80 86H20Z',
+      n: 'M28 18H54V58H76V86H28Z',
+      q: 'M50 12L84 50L50 88L16 50Z',
+      k: 'M40 12H60V36H84V56H60V88H40V56H16V36H40Z'
+    };
+    const bmp = {
+      p: ['..........', '....##....', '...####...', '...####...', '....##....', '....##....', '...####...', '...####...', '..######..', '..######..'],
+      r: ['..........', '..#.##.#..', '..######..', '...####...', '...####...', '...####...', '...####...', '..######..', '.########.', '.########.'],
+      b: ['....##....', '...#.##...', '...##.#...', '...####...', '....##....', '...####...', '....##....', '...####...', '..######..', '.########.'],
+      n: ['..........', '...###....', '..#####...', '.##.####..', '.#######..', '....####..', '...####...', '..#####...', '..######..', '.########.'],
+      q: ['.#..##..#.', '.##.##.##.', '..######..', '..######..', '...####...', '....##....', '...####...', '...####...', '..######..', '.########.'],
+      k: ['....##....', '...####...', '....##....', '..######..', '.########.', '..######..', '...####...', '...####...', '..######..', '.########.']
+    };
+    const pix = {};
+    Object.keys(bmp).forEach((k) => {
+      let d = '';
+      bmp[k].forEach((row, r) => row.split('').forEach((ch, c) => { if (ch === '#') d += 'M' + c * 10 + ' ' + r * 10 + 'h10v10h-10Z'; }));
+      pix[k] = d;
+    });
+    const eyes = { p: [45, 55, 30], r: [44, 56, 52], b: [44, 56, 42], n: [54, 64, 34], q: [44, 56, 54], k: [44, 56, 44] };
+    const order = ['k', 'q', 'r', 'b', 'n', 'p'];
+    const mk = (shapes, L, D, wh, bl, opts, rowStart) => [wh, bl].map((look, side) => order.map((k, i) => {
+      const light = (i + side + rowStart) % 2 === 0;
+      const e = eyes[k];
+      const on = opts.eyes;
+      return {
+        d: shapes[k], fill: look.fill, stroke: look.stroke || 'none', sw: look.sw || 0, sr: opts.pixel ? 'crispEdges' : 'auto',
+        svg: look.glow ? 'filter:drop-shadow(0 0 5px ' + look.stroke + ')' : '',
+        sq: 'width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:' + (light ? L : D),
+        e1: e[0], e2: e[1], ey: e[2], p1: e[0] + 1.5, p2: e[1] + 1.5, er: on ? 6 : 0, pr: on ? 2.8 : 0
+      };
+    }));
+    const card = (bg, extra) => 'border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:10px;background:' + bg + ';' + (extra || '');
+    const tag = (funny) => 'flex:none;font-family:Nunito Sans,sans-serif;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;' + (funny ? 'background:#FF6FA8;color:#1A1A1A' : 'background:#1A1A1A;color:#F4F3EF;outline:1px solid #55534E');
+    const def = [
+      { name: 'Klasik', tag: 'Seriózní', desc: 'Tradiční turnajové tvary. Čitelné na první pohled.', bg: card('#23262A'), nameSt: 'font-size:22px;font-weight:900;color:#F2F2F0', descC: '#A9AFB6',
+        sh: classic, L: '#E9E4D4', D: '#7A9A5C', wh: { fill: '#FFFFFF', stroke: '#2A2A2A', sw: 3 }, bl: { fill: '#262421', stroke: '#111111', sw: 2 }, o: {} },
+      { name: 'Velmistr', tag: 'Seriózní', desc: 'Slonovina a ebenové dřevo se zlatým lemem.', bg: card('#0F1013', 'outline:1px solid #3A3528'), nameSt: 'font-family:Cormorant Garamond,serif;font-size:28px;font-weight:600;color:#ECE6D8', descC: '#9C968A',
+        sh: classic, L: '#E6DCC3', D: '#8C7A55', wh: { fill: '#FAF6EC', stroke: '#8C6F2E', sw: 2.5 }, bl: { fill: '#14161A', stroke: '#C9A961', sw: 2.5 }, o: {} },
+      { name: 'Geometrie', tag: 'Seriózní', desc: 'Minimalistické tvary: kruh, čtverec, trojúhelník, kříž.', bg: card('#FFFFFF', 'outline:1px solid #DDD9CF'), nameSt: 'font-size:22px;font-weight:900;color:#1A1A1A;letter-spacing:2px;text-transform:uppercase', descC: '#55534E',
+        sh: geo, L: '#F4F1E8', D: '#D9D4C7', wh: { fill: '#FFFFFF', stroke: '#1A1A1A', sw: 6 }, bl: { fill: '#1A1A1A', stroke: '#1A1A1A', sw: 6 }, o: {} },
+      { name: 'Kreslený', tag: 'Funny', desc: 'Figurky s kulatýma očima, co se při braní lekají.', bg: card('#FFF3D6', 'outline:3px solid #1E1B3A'), nameSt: 'font-family:Fredoka,sans-serif;font-size:26px;font-weight:600;color:#1E1B3A', descC: '#4A4566',
+        sh: classic, L: '#FFE88A', D: '#FF9BC4', wh: { fill: '#FFFFFF', stroke: '#1E1B3A', sw: 5 }, bl: { fill: '#8E6BFF', stroke: '#1E1B3A', sw: 5 }, o: { eyes: true } },
+      { name: 'PIXEL', tag: 'Funny', desc: '8-bit figurky jako z automatu z 80. let.', bg: card('#081109'), nameSt: 'font-family:Press Start 2P,monospace;font-size:18px;color:#39FF6A', descC: '#8FD9A0',
+        sh: pix, L: '#1F7A3A', D: '#0E3A1A', wh: { fill: '#E8FFE0' }, bl: { fill: '#FF5C8A' }, o: { pixel: true } },
+      { name: 'Neon', tag: 'Funny', desc: 'Svítící obrysy na noční hraní. Ve tmě vypadá nejlíp.', bg: card('#0A0614'), nameSt: 'font-size:24px;font-weight:900;color:#F2E9FF;text-shadow:0 0 10px #FF3DCB', descC: '#B8A8D6',
+        sh: classic, L: '#1D1236', D: '#120A22', wh: { fill: 'none', stroke: '#3DF5FF', sw: 3.5, glow: true }, bl: { fill: 'none', stroke: '#FF3DCB', sw: 3.5, glow: true }, o: {} }
+    ];
+    const sets = def.map((s) => {
+      const [w, b] = mk(s.sh, s.L, s.D, s.wh, s.bl, s.o, 0);
+      return { name: s.name, tag: s.tag, desc: s.desc, card: s.bg, nameSt: s.nameSt, tagSt: tag(s.tag === 'Funny'), descSt: 'font-size:14px;color:' + s.descC, w, b };
+    });
+    return { sets };
+  }
+}
+</script>
+</body>
+</html>
