@@ -50,7 +50,7 @@ export function Profile() {
             Smazat partie a statistiky
           </button>
         </div>
-        <p className="muted small center">Mat. v0.1 · engine Stockfish 19 (lite)</p>
+        <p className="muted small center">Mat. v0.2 · engine Stockfish 19 (lite)</p>
       </main>
       <BottomNav />
     </div>

@@ -26,7 +26,7 @@ export async function pickBotMove(chess: Chess, bot: Bot): Promise<string | null
   }
 
   // bot "přemýšlí" aspoň chvilku, ať to nepůsobí strojově
-  const minThink = 450 + Math.random() * 600;
+  const minThink = bot.movetime < 200 ? 120 : 450 + Math.random() * 600; // bleskovkáři táhnou hned
   const wait = minThink - (Date.now() - started);
   if (wait > 0) await new Promise((r) => setTimeout(r, wait));
   return uci;

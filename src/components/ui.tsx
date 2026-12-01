@@ -4,6 +4,7 @@ import { formatScore, type Score } from '../chess/engine';
 import { toCzech } from '../chess/helpers';
 import { Piece } from './Piece';
 import { useTheme } from '../theme/useTheme';
+import type { Bot } from '../chess/bots';
 import type { PieceType } from '../theme/pieces';
 
 export function TopBar({ title, sub, right, onBack }: { title: ReactNode; sub?: ReactNode; right?: ReactNode; onBack?: () => void }) {
@@ -141,4 +142,10 @@ export function Modal({ children }: { children: ReactNode }) {
       <div className="modal">{children}</div>
     </div>
   );
+}
+
+/** Avatar soupeře – fotka (trenéři) nebo emoji. */
+export function BotAvatar({ bot }: { bot: Bot }) {
+  if (bot.photo) return <img className="avatar-img" src={import.meta.env.BASE_URL + bot.photo} alt="" draggable={false} />;
+  return <>{bot.avatar}</>;
 }

@@ -1,16 +1,26 @@
 import { useState } from 'react';
-import { TopBar, Toggle } from '../components/ui';
-import { BOTS } from '../chess/bots';
+import { BotAvatar, TopBar, Toggle } from '../components/ui';
+import { BOTS, botById, type BotKind } from '../chess/bots';
 import {
   newId, saveGame, settingsStore, TIME_CONTROLS, updateSettings, useStore, type Color, type GameMode, type SavedGame,
 } from '../store/storage';
 import { navigate } from '../router';
 
+const TABS: { kind: BotKind; label: string; hint: string }[] = [
+  { kind: 'bot', label: 'Boti', hint: '12 úrovní od začátečníka po engine' },
+  { kind: 'coach', label: 'Trenéři', hint: 'Hrají s tebou a hodnotí každý tvůj tah' },
+  { kind: 'star', label: 'Hráči', hint: 'Osobnosti s vlastním stylem a hláškami' },
+];
+
 export function NewGame({ mode }: { mode: GameMode }) {
   const s = useStore(settingsStore);
   const [botId, setBotId] = useState(s.lastBotId);
+  const [tab, setTab] = useState<BotKind>(botById(s.lastBotId).kind);
   const [color, setColor] = useState<Color | 'random'>('w');
   const [timeId, setTimeId] = useState(s.lastTime);
+
+  const list = BOTS.filter((b) => b.kind === tab);
+  const selected = botById(botId);
 
   function start() {
     const tc = TIME_CONTROLS.find((t) => t.id === timeId) ?? TIME_CONTROLS[0];
@@ -31,17 +41,37 @@ export function NewGame({ mode }: { mode: GameMode }) {
       <div className="scroll pad stack">
         {mode === 'bot' && (
           <section className="card stack">
-            <div className="card-title">Vyber soupeře</div>
-            <div className="bot-grid">
-              {BOTS.map((b) => (
+            <div className="seg">
+              {TABS.map((t) => (
+                <button key={t.kind} className={'seg-btn' + (tab === t.kind ? ' on' : '')} onClick={() => {
+                  setTab(t.kind);
+                  if (botById(botId).kind !== t.kind) setBotId(BOTS.find((b) => b.kind === t.kind)!.id);
+                }}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+            <p className="muted small">{TABS.find((t) => t.kind === tab)!.hint}</p>
+            <div className={tab === 'bot' ? 'bot-grid' : 'bot-grid wide'}>
+              {list.map((b) => (
                 <button key={b.id} className={'bot' + (b.id === botId ? ' on' : '')} onClick={() => setBotId(b.id)}>
-                  <span className="bot-av">{b.avatar}</span>
+                  <span className={'bot-av' + (b.photo ? ' photo' : '')}>
+                    <BotAvatar bot={b} />
+                  </span>
                   <span className="bot-name">{b.name}</span>
                   <span className="bot-elo">{b.elo}</span>
                 </button>
               ))}
             </div>
-            <p className="muted small">{BOTS.find((b) => b.id === botId)?.desc}</p>
+            <div className="bot-detail">
+              <span className={'bot-av' + (selected.photo ? ' photo' : '')}>
+                <BotAvatar bot={selected} />
+              </span>
+              <span>
+                <span className="strong block">{selected.name} · {selected.elo}</span>
+                <span className="muted small">{selected.desc}</span>
+              </span>
+            </div>
           </section>
         )}
 
@@ -72,7 +102,9 @@ export function NewGame({ mode }: { mode: GameMode }) {
         )}
       </div>
       <div className="pad">
-        <button className="btn btn-primary btn-big" onClick={start}>Hrát</button>
+        <button className="btn btn-primary btn-big" onClick={start}>
+          {mode === 'bot' && selected.kind === 'coach' ? `Trénovat s: ${selected.name}` : 'Hrát'}
+        </button>
       </div>
     </div>
   );

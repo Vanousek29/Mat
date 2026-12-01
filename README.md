@@ -9,10 +9,12 @@
   <img src="docs/hra-retro.png" width="200" alt="Hra – Retro">
 </p>
 
-## Co už funguje (v0.1)
+## Co už funguje (v0.2)
 
 **Offline**
 - Hra proti počítači – 12 botů od Bramboráka (250) po engine Mat. (3000)
+- **Trenéři** (Satoru Gojo, Trenérka Jana, Trenér Hugo) – hrají s tebou a hodnotí každý tah (nejlepší / dobrý / nepřesnost / chyba / hrubá chyba + lepší tah)
+- **Hráči-osobnosti** (Kapitán Gambit, Šampion Max, Kouzelník Kryštof, Speedrun Sára, Babička Božena) s vlastními hláškami
 - 2 hráči na jednom mobilu (volitelně otáčení šachovnice)
 - Šachové úlohy + denní úloha + série dní
 - Analýza partie s enginem přímo v mobilu (eval bar, nejlepší pokračování, import FEN/PGN)

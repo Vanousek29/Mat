@@ -53,7 +53,7 @@ export function Home() {
                 {cont.mode === 'bot' ? `Ty vs ${botById(cont.botId!).name}` : '2 hráči, 1 mobil'}
               </div>
               <div className="muted small">
-                {cont.mode === 'bot' ? `Úroveň ${botById(cont.botId!).level} · ` : ''}tah {Math.floor(cont.moves.length / 2) + 1}
+                {cont.mode === 'bot' ? `${botById(cont.botId!).elo} · ` : ''}tah {Math.floor(cont.moves.length / 2) + 1}
               </div>
             </div>
             <button className="btn" onClick={() => navigate('game/' + cont.id)}>Pokračovat</button>
@@ -64,7 +64,7 @@ export function Home() {
           <span className="hero-g">♚</span>
           <span className="stack-tight">
             <span className="hero-title">Hrát proti počítači</span>
-            <span className="hero-sub">Offline · 12 botů od začátečníka po velmistra</span>
+            <span className="hero-sub">Offline · boti, trenéři a hráči</span>
           </span>
         </button>
 

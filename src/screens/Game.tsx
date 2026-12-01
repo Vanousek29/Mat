@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Board, type Arrow } from '../components/Board';
-import { EvalChip, Modal, MoveList, PlayerRow, TopBar } from '../components/ui';
-import { botById, quip, type QuipEvent } from '../chess/bots';
+import { BotAvatar, EvalChip, Modal, MoveList, PlayerRow, TopBar } from '../components/ui';
+import { alwaysTalks, botById, coachLine, gradeMove, GRADE_LABEL, quip, type Grade, type QuipEvent } from '../chess/bots';
 import { pickBotMove } from '../chess/botMove';
-import { describeScore, getEngine, type Score } from '../chess/engine';
-import { captured, formatClock, outcome, replay, sanList, uciToObj } from '../chess/helpers';
+import { describeScore, getEngine, type Score, type SearchResult } from '../chess/engine';
+import { captured, formatClock, outcome, replay, sanList, toCzech, uciToObj } from '../chess/helpers';
 import {
   getGame, newId, recordResult, saveGame, settingsStore, TIME_CONTROLS, useStore, type Color, type SavedGame,
 } from '../store/storage';
@@ -29,28 +29,73 @@ function Game({ initial }: { initial: SavedGame }) {
   const { theme } = useTheme();
   const [game, setGame] = useState(initial);
   const gameRef = useRef(game);
-  const turnStart = useRef(Date.now());
+  const turnStart = useRef(0);
   const searchToken = useRef(0);
-  const [now, setNow] = useState(Date.now());
+  const coachToken = useRef(0);
+  const evalCache = useRef(new Map<string, Promise<SearchResult>>());
+  const [now, setNow] = useState(0);
   const [orientation, setOrientation] = useState<Color>(initial.playerColor);
   const [score, setScore] = useState<Score | null>(null);
   const [hint, setHint] = useState<Arrow[]>([]);
   const [bubble, setBubble] = useState<string | null>(null);
+  const [grade, setGrade] = useState<Grade | null>(null);
+  /** komentář trenéra k poslednímu tahu hráče (bubble = hláška soupeře) */
+  const [coachNote, setCoachNote] = useState<string | null>(null);
   const [confirmResign, setConfirmResign] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [thinking, setThinking] = useState(false);
 
   const bot = game.mode === 'bot' ? botById(game.botId ?? 'honza') : null;
+  const isCoach = bot?.kind === 'coach';
   const chess = useMemo(() => replay(game.moves, game.startFen), [game.moves, game.startFen]);
   const san = useMemo(() => sanList(game.moves, game.startFen), [game.moves, game.startFen]);
   const turn = chess.turn();
   const tc = TIME_CONTROLS.find((t) => t.id === game.timeId) ?? TIME_CONTROLS[0];
   const clockRunning = !!game.clock && !game.result && game.moves.length > 0;
-  const chatty = theme.chatty && !!bot;
+  /** soupeř mluví: trenéři a osobnosti vždy, ostatní boti jen ve funny stylech */
+  const chatty = !!bot && (alwaysTalks(bot) || theme.chatty);
+
+  useEffect(() => {
+    turnStart.current = Date.now();
+  }, []);
 
   const say = useCallback((ev: QuipEvent) => {
-    if (bot) setBubble(quip(bot, ev));
+    if (!bot) return;
+    setBubble(quip(bot, ev));
   }, [bot]);
+
+  /** Hodnocení pozice (s cache, ať se stejná pozice nepočítá dvakrát). */
+  const evaluate = useCallback((fen: string) => {
+    let p = evalCache.current.get(fen);
+    if (!p) {
+      p = getEngine('analysis').search(fen, { depth: 12 });
+      evalCache.current.set(fen, p);
+    }
+    return p;
+  }, []);
+
+  /** Trenér ohodnotí tah hráče. */
+  const coachMove = useCallback(async (beforeFen: string, afterFen: string, uci: string, player: Color) => {
+    if (!bot) return;
+    const token = ++coachToken.current;
+    const [before, after] = await Promise.all([evaluate(beforeFen), evaluate(afterFen)]);
+    if (token !== coachToken.current || !before.best) return;
+    const sign = player === 'w' ? 1 : -1;
+    const loss = Math.max(0, sign * (before.score.cp - after.score.cp));
+    const wasBest = before.best.slice(0, 4) === uci.slice(0, 4);
+    let g = gradeMove(loss, wasBest);
+    // pořád jasně vyhrává => žádné drama
+    if (sign * after.score.cp >= 500 && (g === 'mistake' || g === 'blunder')) g = 'inaccuracy';
+    let bestSan = before.best;
+    try {
+      const c = replay([], beforeFen);
+      bestSan = toCzech(c.move(uciToObj(before.best)).san);
+    } catch {
+      /* necháme UCI */
+    }
+    setGrade(g);
+    setCoachNote(coachLine(bot, g, bestSan));
+  }, [bot, evaluate]);
 
   const commit = useCallback((next: SavedGame) => {
     const finished = !gameRef.current.result && next.result;
@@ -72,6 +117,7 @@ function Game({ initial }: { initial: SavedGame }) {
     const g = gameRef.current;
     if (g.result) return false;
     const c = replay(g.moves, g.startFen);
+    const beforeFen = c.fen();
     const mover = c.turn();
     let mv;
     try {
@@ -88,6 +134,10 @@ function Game({ initial }: { initial: SavedGame }) {
     turnStart.current = t;
     const out = outcome(c);
     setHint([]);
+    if (bot && mover === g.playerColor && isCoach) {
+      setBubble(null);
+      coachMove(beforeFen, c.fen(), uci, mover);
+    }
     if (bot && chatty) {
       if (mover !== g.playerColor && mv.captured) say('capture');
       else if (mover !== g.playerColor && c.inCheck()) say('check');
@@ -95,7 +145,7 @@ function Game({ initial }: { initial: SavedGame }) {
     }
     commit({ ...g, moves: [...g.moves, uci], clock, result: out?.result, reason: out?.reason });
     return true;
-  }, [bot, chatty, commit, say, tc.inc]);
+  }, [bot, chatty, coachMove, commit, isCoach, say, tc.inc]);
 
   // úvodní hláška (u rozehrané partie něco jiného)
   useEffect(() => {
@@ -120,15 +170,15 @@ function Game({ initial }: { initial: SavedGame }) {
     });
   }, [bot, chess, game.moves.length, game.playerColor, game.result, play, turn]);
 
-  // hodnocení pozice po každém tahu
+  // hodnocení pozice po každém tahu (trenér ho potřebuje vždy)
   useEffect(() => {
-    if (!settings.showEval) return;
+    if (!settings.showEval && !isCoach) return;
     let alive = true;
-    getEngine('analysis').search(chess.fen(), { depth: 12 }).then((r) => alive && setScore(r.score));
+    evaluate(chess.fen()).then((r) => alive && setScore(r.score));
     return () => {
       alive = false;
     };
-  }, [chess, settings.showEval]);
+  }, [chess, evaluate, isCoach, settings.showEval]);
 
   // hodiny
   useEffect(() => {
@@ -149,7 +199,7 @@ function Game({ initial }: { initial: SavedGame }) {
 
   const remaining = (c: Color) => {
     if (!game.clock) return null;
-    const live = clockRunning && c === turn ? now - turnStart.current : 0;
+    const live = clockRunning && c === turn && now ? now - turnStart.current : 0;
     return formatClock(game.clock[c] - Math.max(0, live));
   };
 
@@ -159,6 +209,7 @@ function Game({ initial }: { initial: SavedGame }) {
     const g = gameRef.current;
     if (g.result || !g.moves.length) return;
     searchToken.current++;
+    coachToken.current++;
     getEngine('play').stop();
     setThinking(false);
     let moves = g.moves.slice(0, -1);
@@ -168,12 +219,17 @@ function Game({ initial }: { initial: SavedGame }) {
     }
     turnStart.current = Date.now();
     setHint([]);
+    if (isCoach) {
+      setGrade(null);
+      setCoachNote(null);
+      setBubble('Dobře, zkus to znovu.');
+    }
     commit({ ...g, moves });
   }
 
   async function showHint() {
     if (game.result) return;
-    const r = await getEngine('analysis').search(chess.fen(), { depth: 14 });
+    const r = await evaluate(chess.fen());
     if (r.best) setHint([{ from: r.best.slice(0, 2), to: r.best.slice(2, 4) }]);
   }
 
@@ -207,7 +263,7 @@ function Game({ initial }: { initial: SavedGame }) {
       <PlayerRow
         name={name}
         rating={isBot ? bot!.elo : undefined}
-        avatar={isBot ? bot!.avatar : game.mode === 'local' ? (c === 'w' ? '♔' : '♚') : settings.playerName[0]?.toUpperCase()}
+        avatar={isBot ? <BotAvatar bot={bot!} /> : game.mode === 'local' ? (c === 'w' ? '♔' : '♚') : settings.playerName[0]?.toUpperCase()}
         clock={remaining(c)}
         active={turn === c && !game.result}
         captured={c === 'w' ? cap.w : cap.b}
@@ -226,8 +282,8 @@ function Game({ initial }: { initial: SavedGame }) {
     return whiteWon === (game.playerColor === 'w') ? 'Vyhrál jsi!' : 'Prohrál jsi';
   })();
 
-  const title = theme.labels.title ?? (game.mode === 'bot' ? 'Proti počítači' : '2 hráči, 1 mobil');
-  const sub = `Offline · ${tc.label}${bot ? ` · úroveň ${bot.level}` : ''}`;
+  const title = theme.labels.title ?? (isCoach ? 'Trénink' : game.mode === 'bot' ? 'Proti počítači' : '2 hráči, 1 mobil');
+  const sub = `Offline · ${tc.label}${bot ? ` · ${bot.name}` : ''}`;
 
   return (
     <div className="screen game">
@@ -246,9 +302,31 @@ function Game({ initial }: { initial: SavedGame }) {
       </div>
       {rowFor(bottom)}
       <MoveList san={san} />
-      {chatty && bubble ? (
-        <div className="bubble">
-          <span className="bubble-who">{bot!.name}:</span> {bubble}
+      {chatty && (bubble || coachNote) ? (
+        <div className={'bubble' + (isCoach ? ' coach' : '')}>
+          {isCoach && (
+            <span className="coach-av">
+              <BotAvatar bot={bot!} />
+            </span>
+          )}
+          <span className="bubble-body">
+            {isCoach && coachNote && (
+              <span className="block">
+                {grade && (
+                  <span className="grade" style={{ background: GRADE_LABEL[grade].color }}>
+                    {GRADE_LABEL[grade].icon} {GRADE_LABEL[grade].label}
+                  </span>
+                )}
+                {coachNote}
+              </span>
+            )}
+            {bubble && (
+              <span className={isCoach && coachNote ? 'block quip-line' : 'block'}>
+                {!isCoach && <span className="bubble-who">{bot!.name}: </span>}
+                {bubble}
+              </span>
+            )}
+          </span>
         </div>
       ) : settings.showEval ? (
         <EvalChip score={score} text={score ? describeScore(score) : undefined} />
@@ -286,9 +364,15 @@ function Game({ initial }: { initial: SavedGame }) {
       )}
       {showResult && game.result && (
         <Modal>
-          <div className="result-big">{game.result.replace('1/2', '½').replace('1/2', '½')}</div>
+          {bot?.photo && (
+            <div className="result-av">
+              <BotAvatar bot={bot} />
+            </div>
+          )}
+          <div className="result-big">{game.result.replace(/1\/2/g, '½')}</div>
           <h2>{resultText}</h2>
           <p className="muted">{game.reason}</p>
+          {bot && bubble && <p className="small">„{bubble}“</p>}
           <div className="modal-actions col">
             <button className="btn btn-primary" onClick={rematch}>Odveta</button>
             <button className="btn" onClick={() => navigate('analysis/' + game.id)}>Analyzovat partii</button>
