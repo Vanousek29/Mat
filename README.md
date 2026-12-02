@@ -9,25 +9,30 @@
   <img src="docs/hra-retro.png" width="200" alt="Hra – Retro">
 </p>
 
-## Co už funguje (v0.2)
+## Co už funguje (v0.3)
 
-**Offline**
-- Hra proti počítači – 12 botů od Bramboráka (250) po engine Mat. (3000)
-- **Trenéři** (Satoru Gojo, Trenérka Jana, Trenér Hugo) – hrají s tebou a hodnotí každý tah (nejlepší / dobrý / nepřesnost / chyba / hrubá chyba + lepší tah)
-- **Hráči-osobnosti** (Kapitán Gambit, Šampion Max, Kouzelník Kryštof, Speedrun Sára, Babička Božena) s vlastními hláškami
-- 2 hráči na jednom mobilu (volitelně otáčení šachovnice)
-- Šachové úlohy + denní úloha + série dní
-- Analýza partie s enginem přímo v mobilu (eval bar, nejlepší pokračování, import FEN/PGN)
-- Rozehrané partie se ukládají a jde v nich pokračovat
-- Časovač, zápis tahů (české zkratky), vrácení tahu, nápověda, otočení šachovnice, hodnocení pozice, proměna pěšce, tah tapnutím i přetažením
+**Hraní (offline)**
+- 12 botů, 3 trenéři (hodnotí každý tah), 5 hráčů-osobností, vlastní soupeři s fotkou a hláškami
+- Varianty: klasické, Šachy 960, Král kopce, Tři šachy, Atomové šachy
+- 2 hráči na 1 mobilu, hra z libovolné pozice (editor), kampaň 20 soupeřů
+- Zvuky, vibrace, animace tahů, premove, nabídka remízy, rychlé hlášky botovi, plačící figurky v Kresleném stylu
+- Časovač, zápis tahů (CZ/EN), vrácení tahu, nápověda, otočení, hodnocení pozice
 
-**Styly**
-- Seriózní: Klasik, Velmistr, Geometrie
-- Funny: Kreslený (figurky s očima, co se lekají), Retro 8-bit / PIXEL („INSERT COIN“), Neon
-- Každý styl mění barvy, šachovnici, figurky a fonty; funny styly mají bota, který kecá
-- Šachovnici a sadu figurek jde nakombinovat zvlášť
+**Trénink**
+- Rozbor partie: přesnost v %, graf, brilantní / nejlepší / … / hrubá chyba, lepší tah
+- 1017 úloh (17 základních + 1000 z databáze Lichess, CC0), rating úloh, denní úloha, Puzzle Rush
+- 10 lekcí pro začátečníky, 11 zahájení k natrénování, 7 koncovek
+- Analýza s enginem (nastavitelná hloubka a počet variant), název zahájení
 
-**Online** – zatím jen připravená obrazovka a datové typy (`src/online/types.ts`).
+**Profil**
+- Elo proti botům, statistiky podle barvy, nejhranější zahájení, průměr chyb
+- 23 odznaků, historie partií + export PGN, záloha a obnova dat
+
+**Styly** – 12 stylů (6 seriózních/funny + Anime, Halloween, Vánoce, Bloky, Kostky, Vesmír – odemykají se za odznaky a kampaň), vlastní styl z barev, šachovnice a figurky zvlášť.
+
+**Jazyky** – čeština a angličtina (Profil → Nastavení).
+
+**Další** – kontrola nové verze APK, rozložení na šířku pro tablety. Online s kamarády zatím ne.
 
 ## Spuštění
 

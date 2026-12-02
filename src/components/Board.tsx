@@ -1,8 +1,10 @@
-import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
-import { Chess, type Square } from 'chess.js';
+import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
 import { Piece } from './Piece';
 import { useTheme } from '../theme/useTheme';
+import { settingsStore } from '../store/storage';
+import { destsFrom, grid, isAttacked, kingSquare, premoveDests, tryPos, type Variant } from '../chess/rules';
 import type { PieceType } from '../theme/pieces';
+import { sfx } from '../fx';
 
 export interface Arrow {
   from: string;
@@ -12,6 +14,7 @@ export interface Arrow {
 
 interface Props {
   fen: string;
+  variant?: Variant;
   orientation?: 'w' | 'b';
   /** kdo smí táhnout: barva, 'both', nebo null (jen prohlížení) */
   movable?: 'w' | 'b' | 'both' | null;
@@ -22,23 +25,29 @@ interface Props {
   showLegal?: boolean;
   /** zvýrazní pole (např. nápověda u úlohy) */
   marks?: string[];
+  /** cílová pole (hvězdičky v lekcích) */
+  stars?: string[];
+  /** premove: barva hráče, který si může tah naplánovat, když není na tahu */
+  premoveColor?: 'w' | 'b' | null;
+  premove?: [string, string] | null;
+  onPremove?: (uci: string | null) => void;
+  /** pole, kde se právě bralo (efekt slzy u Kresleného stylu) */
+  captureAt?: string | null;
 }
 
 const FILES = 'abcdefgh';
 
-export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows = [], onMove, showLegal = true, marks = [] }: Props) {
+export function Board({
+  fen, variant = 'standard', orientation = 'w', movable = null, lastMove, arrows = [], onMove, showLegal = true, marks = [], stars = [],
+  premoveColor = null, premove = null, onPremove, captureAt = null,
+}: Props) {
   const { board, pieces } = useTheme();
-  const chess = useMemo(() => {
-    try {
-      return new Chess(fen);
-    } catch {
-      return new Chess();
-    }
-  }, [fen]);
+  const pos = useMemo(() => tryPos(fen, variant) ?? tryPos(fen, 'standard'), [fen, variant]);
   const [selected, setSelected] = useState<string | null>(null);
   const [drag, setDrag] = useState<{ from: string; x: number; y: number; moved: boolean } | null>(null);
-  const [promo, setPromo] = useState<{ from: string; to: string } | null>(null);
+  const [promo, setPromo] = useState<{ from: string; to: string; pre?: boolean } | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+  const draggedMove = useRef(false);
 
   const [prevFen, setPrevFen] = useState(fen);
   if (prevFen !== fen) {
@@ -48,24 +57,27 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
     setPromo(null);
   }
 
-  const turn = chess.turn();
+  const turn: 'w' | 'b' = pos ? (pos.turn === 'white' ? 'w' : 'b') : 'w';
   const canMove = movable === 'both' || movable === turn;
-  const grid = chess.board(); // [rank8..rank1][a..h]
+  const canPremove = !!premoveColor && premoveColor !== turn && !!onPremove;
+  const cells = useMemo(() => (pos ? grid(pos) : Array.from({ length: 8 }, () => Array(8).fill(null))), [pos]);
+
+  const pieceAt = (sq: string) => cells[8 - +sq[1]][FILES.indexOf(sq[0])];
 
   const targets = useMemo(() => {
-    if (!selected) return new Map<string, boolean>();
     const m = new Map<string, boolean>();
-    for (const mv of chess.moves({ square: selected as Square, verbose: true })) {
-      m.set(mv.to, !!mv.captured);
+    if (!selected || !pos) return m;
+    const p = cells[8 - +selected[1]][FILES.indexOf(selected[0])];
+    if (!p) return m;
+    const list = p.color === turn ? destsFrom(pos, selected, variant === 'chess960') : premoveDests(pos, selected);
+    for (const to of list) {
+      const t = cells[8 - +to[1]][FILES.indexOf(to[0])];
+      m.set(to, !!t && t.color !== p.color);
     }
     return m;
-  }, [chess, selected]);
+  }, [pos, selected, cells, turn, variant]);
 
-  const checkSq = useMemo(() => {
-    if (!chess.inCheck()) return null;
-    for (const row of grid) for (const p of row) if (p && p.type === 'k' && p.color === turn) return p.square;
-    return null;
-  }, [chess, grid, turn]);
+  const checkSq = useMemo(() => (pos && pos.isCheck() ? kingSquare(pos, turn) : null), [pos, turn]);
 
   const squares: string[] = [];
   for (let r = 0; r < 8; r++)
@@ -75,26 +87,49 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
       squares.push(FILES[cc] + (8 - rr));
     }
 
-  const pieceAt = (sq: string) => {
-    const c = FILES.indexOf(sq[0]);
-    const r = 8 - +sq[1];
-    return grid[r][c];
-  };
-
   const ownPiece = (sq: string) => {
     const p = pieceAt(sq);
-    return !!p && p.color === turn && canMove;
+    if (!p) return false;
+    if (p.color === turn && canMove) return true;
+    return canPremove && p.color === premoveColor;
   };
 
+  // animace tahu: figurka "dojede" z výchozího pole
+  useLayoutEffect(() => {
+    if (!lastMove || !ref.current || !settingsStore.get().animate) return;
+    if (draggedMove.current) {
+      draggedMove.current = false;
+      return;
+    }
+    const el = ref.current.querySelector(`[data-square="${lastMove[1]}"] .piece`) as HTMLElement | null;
+    if (!el?.animate) return;
+    const cell = ref.current.getBoundingClientRect().width / 8;
+    const fi = squares.indexOf(lastMove[0]);
+    const ti = squares.indexOf(lastMove[1]);
+    const dx = ((fi % 8) - (ti % 8)) * cell;
+    const dy = (Math.floor(fi / 8) - Math.floor(ti / 8)) * cell;
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }], { duration: 170, easing: 'ease-out' });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fen]);
+
   function tryMove(from: string, to: string): boolean {
-    const legal = chess.moves({ square: from as Square, verbose: true }).filter((m) => m.to === to);
-    if (!legal.length) return false;
-    if (legal.some((m) => m.promotion)) {
-      setPromo({ from, to });
+    const p = pieceAt(from);
+    if (!p || !pos) return false;
+    const isPre = p.color !== turn;
+    const list = isPre ? premoveDests(pos, from) : destsFrom(pos, from, variant === 'chess960');
+    if (!list.includes(to)) return false;
+    const promoRank = p.color === 'w' ? '8' : '1';
+    if (p.type === 'p' && to[1] === promoRank) {
+      setPromo({ from, to, pre: isPre });
+      return true;
+    }
+    setSelected(null);
+    if (isPre) {
+      onPremove?.(from + to);
+      sfx('premove');
       return true;
     }
     const ok = onMove?.(from + to);
-    setSelected(null);
     return ok !== false;
   }
 
@@ -109,7 +144,7 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
   }
 
   function onDown(e: RPointerEvent<HTMLDivElement>) {
-    if (!canMove || promo) return;
+    if ((!canMove && !canPremove) || promo) return;
     const sq = squareFromPoint(e.clientX, e.clientY);
     if (!sq) return;
     if (selected && sq !== selected && targets.has(sq)) {
@@ -123,6 +158,7 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
       (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
     } else {
       setSelected(null);
+      if (premove) onPremove?.(null);
     }
   }
 
@@ -138,7 +174,10 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
   function onUp(e: RPointerEvent<HTMLDivElement>) {
     if (!drag) return;
     const sq = squareFromPoint(e.clientX, e.clientY);
-    if (drag.moved && sq && sq !== drag.from) tryMove(drag.from, sq);
+    if (drag.moved && sq && sq !== drag.from) {
+      draggedMove.current = true;
+      if (!tryMove(drag.from, sq)) draggedMove.current = false;
+    }
     setDrag(null);
   }
 
@@ -156,7 +195,7 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
       onPointerUp={onUp}
       onPointerCancel={() => setDrag(null)}
       role="grid"
-      aria-label="Šachovnice"
+      aria-label="Board"
     >
       {squares.map((sq, i) => {
         const r = Math.floor(i / 8);
@@ -164,19 +203,22 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
         const isLight = (FILES.indexOf(sq[0]) + +sq[1]) % 2 === 1;
         const p = pieceAt(sq);
         const hl = lastMove && (lastMove[0] === sq || lastMove[1] === sq);
+        const pre = premove && (premove[0] === sq || premove[1] === sq);
         let bg = isLight ? board.light : board.dark;
         if (hl || sq === selected) bg = isLight ? board.hl[0] : board.hl[1];
-        const scared =
-          pieces.eyes && p && (chess.isAttacked(sq as Square, p.color === 'w' ? 'b' : 'w') || sq === checkSq);
+        const scared = pieces.eyes && p && pos && (isAttacked(pos, sq, p.color === 'w' ? 'b' : 'w') || sq === checkSq);
         const dragging = drag?.moved && drag.from === sq;
         return (
           <div key={sq} className="sq" style={{ background: bg }} data-square={sq}>
+            {pre && <div className="sq-pre" />}
             {sq === checkSq && <div className="sq-check" />}
             {marks.includes(sq) && <div className="sq-mark" />}
+            {stars.includes(sq) && <div className="sq-star">★</div>}
             {c === 0 && <span className="coord coord-rank" style={{ color: isLight ? board.dark : board.light }}>{sq[1]}</span>}
             {r === 7 && <span className="coord coord-file" style={{ color: isLight ? board.dark : board.light }}>{sq[0]}</span>}
             {p && <Piece set={pieces} type={p.type as PieceType} color={p.color} scared={!!scared} className={'piece' + (dragging ? ' piece-ghost' : '')} />}
             {showLegal && targets.has(sq) && <div className={targets.get(sq) ? 'hint-capture' : 'hint-dot'} />}
+            {pieces.eyes && captureAt === sq && <div key={fen} className="tear">💧</div>}
           </div>
         );
       })}
@@ -191,7 +233,7 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
           {arrows.map((a, i) => {
             const f = center(a.from);
             const t = center(a.to);
-            const len = Math.hypot(t.x - f.x, t.y - f.y);
+            const len = Math.hypot(t.x - f.x, t.y - f.y) || 1;
             const k = (len - 4) / len;
             return (
               <line key={i} x1={f.x} y1={f.y} x2={f.x + (t.x - f.x) * k} y2={f.y + (t.y - f.y) * k}
@@ -214,14 +256,15 @@ export function Board({ fen, orientation = 'w', movable = null, lastMove, arrows
               <button
                 key={t}
                 className="promo-btn"
-                aria-label={{ q: 'Dáma', r: 'Věž', b: 'Střelec', n: 'Jezdec' }[t]}
                 onClick={() => {
-                  onMove?.(promo.from + promo.to + t);
+                  const uci = promo.from + promo.to + t;
+                  if (promo.pre) onPremove?.(uci);
+                  else onMove?.(uci);
                   setPromo(null);
                   setSelected(null);
                 }}
               >
-                <Piece set={pieces} type={t} color={turn} />
+                <Piece set={pieces} type={t} color={pieceAt(promo.from)?.color ?? turn} />
               </button>
             ))}
           </div>

@@ -67,6 +67,12 @@ export const PIECE_SETS: PieceSet[] = [
   { id: 'kresleny', name: 'Kreslený', shapes: classic, w: { fill: '#FFFFFF', stroke: '#1E1B3A', sw: 5 }, b: { fill: '#8E6BFF', stroke: '#1E1B3A', sw: 5 }, eyes: true },
   { id: 'pixel', name: 'PIXEL', shapes: pixel, w: { fill: '#E8FFE0' }, b: { fill: '#FF5C8A' }, pixel: true },
   { id: 'neon', name: 'Neon', shapes: classic, w: { fill: 'none', stroke: '#3DF5FF', sw: 3.5, glow: true }, b: { fill: 'none', stroke: '#FF3DCB', sw: 3.5, glow: true } },
+  { id: 'kawaii', name: 'Kawaii', shapes: classic, w: { fill: '#FFF6FB', stroke: '#C2408A', sw: 4 }, b: { fill: '#6E5BD6', stroke: '#2B1E5C', sw: 4 }, eyes: true },
+  { id: 'halloween', name: 'Halloween', shapes: classic, w: { fill: '#F3E9D2', stroke: '#2A1A0E', sw: 3.5 }, b: { fill: '#F07F1E', stroke: '#2A1A0E', sw: 3.5 } },
+  { id: 'vanoce', name: 'Vánoce', shapes: classic, w: { fill: '#FFFFFF', stroke: '#B3132B', sw: 3.5 }, b: { fill: '#1F6B3A', stroke: '#0E3A1E', sw: 3 } },
+  { id: 'bloky', name: 'Bloky', shapes: pixel, w: { fill: '#F5F0E1' }, b: { fill: '#1E1E1E' }, pixel: true },
+  { id: 'kostky', name: 'Kostky', shapes: classic, w: { fill: '#FFD500', stroke: '#111111', sw: 5 }, b: { fill: '#E3000B', stroke: '#111111', sw: 5 } },
+  { id: 'vesmir', name: 'Vesmír', shapes: classic, w: { fill: 'none', stroke: '#FFFFFF', sw: 3.5, glow: true }, b: { fill: 'none', stroke: '#FFB347', sw: 3.5, glow: true } },
 ];
 
 export const pieceSetById = (id: string) => PIECE_SETS.find((s) => s.id === id) ?? PIECE_SETS[0];

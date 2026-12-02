@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 // Tenká obálka nad Stockfishem (WASM ve Web Workeru). Vše běží v mobilu, bez internetu.
 export interface Score {
   /** centipěšce z pohledu bílého */
@@ -11,6 +12,8 @@ export interface SearchResult {
   score: Score;
   pv: string[];
   depth: number;
+  /** při multipv > 1: všechny varianty seřazené od nejlepší */
+  lines: { score: Score; pv: string[] }[];
 }
 
 export interface SearchOptions {
@@ -20,6 +23,8 @@ export interface SearchOptions {
   elo?: number;
   /** Skill Level 0–20 */
   skill?: number;
+  multipv?: number;
+  chess960?: boolean;
 }
 
 const ENGINE_URL = `${import.meta.env.BASE_URL}engine/stockfish.js`;
@@ -74,34 +79,44 @@ export class Engine {
     const myGen = this.gen;
     const run = async (): Promise<SearchResult> => {
       await this.ready;
-      if (myGen !== this.gen) return { best: null, score: { cp: 0, mate: null }, pv: [], depth: 0 };
+      if (myGen !== this.gen) return { best: null, score: { cp: 0, mate: null }, pv: [], depth: 0, lines: [] };
       const whiteToMove = fen.split(' ')[1] !== 'b';
       this.send(`setoption name UCI_LimitStrength value ${opts.elo ? 'true' : 'false'}`);
       if (opts.elo) this.send(`setoption name UCI_Elo value ${Math.max(1320, Math.min(3190, opts.elo))}`);
       this.send(`setoption name Skill Level value ${opts.skill ?? 20}`);
+      this.send(`setoption name MultiPV value ${opts.multipv ?? 1}`);
+      this.send(`setoption name UCI_Chess960 value ${opts.chess960 ? 'true' : 'false'}`);
       await this.isReady();
       this.send(`position fen ${fen}`);
 
-      const res: SearchResult = { best: null, score: { cp: 0, mate: null }, pv: [], depth: 0 };
+      const res: SearchResult = { best: null, score: { cp: 0, mate: null }, pv: [], depth: 0, lines: [] };
       const go = opts.depth ? `go depth ${opts.depth}` : `go movetime ${opts.movetime ?? 1000}`;
       this.searching = true;
       const last = await this.waitFor(
         'bestmove',
         () => this.send(go),
         (line) => {
-          if (!line.startsWith('info') || !line.includes(' pv ') || line.includes('multipv 2')) return;
+          if (!line.startsWith('info') || !line.includes(' pv ')) return;
           const depth = /\bdepth (\d+)/.exec(line);
           const cp = /score cp (-?\d+)/.exec(line);
           const mate = /score mate (-?\d+)/.exec(line);
+          const mpv = /\bmultipv (\d+)/.exec(line);
+          const idx = mpv ? +mpv[1] - 1 : 0;
           const sign = whiteToMove ? 1 : -1;
-          if (depth) res.depth = +depth[1];
-          if (cp) res.score = { cp: sign * +cp[1], mate: null };
+          let score: Score = { cp: 0, mate: null };
+          if (cp) score = { cp: sign * +cp[1], mate: null };
           if (mate) {
             const m = sign * +mate[1];
-            res.score = { cp: m > 0 ? 10000 : -10000, mate: m };
+            score = { cp: m > 0 ? 10000 - Math.abs(m) : -10000 + Math.abs(m), mate: m };
           }
-          res.pv = line.split(' pv ')[1].trim().split(' ');
-          onInfo?.({ ...res });
+          const pv = line.split(' pv ')[1].trim().split(' ');
+          res.lines[idx] = { score, pv };
+          if (idx === 0) {
+            if (depth) res.depth = +depth[1];
+            res.score = score;
+            res.pv = pv;
+          }
+          onInfo?.({ ...res, lines: res.lines.slice() });
         },
       );
       this.searching = false;
@@ -135,11 +150,18 @@ export function formatScore(s: Score): string {
 }
 
 export function describeScore(s: Score): string {
-  if (s.mate !== null) return s.mate > 0 ? `Bílý dává mat za ${s.mate}.` : `Černý dává mat za ${-s.mate}.`;
+  if (s.mate !== null)
+    return s.mate > 0 ? tr(`Bílý dává mat za ${s.mate}.`, `White mates in ${s.mate}.`) : tr(`Černý dává mat za ${-s.mate}.`, `Black mates in ${-s.mate}.`);
   const a = Math.abs(s.cp);
-  const side = s.cp > 0 ? 'Bílý' : 'Černý';
-  if (a < 40) return 'Vyrovnaná pozice.';
-  if (a < 120) return `${side} má malou výhodu.`;
-  if (a < 300) return `${side} má jasnou výhodu.`;
-  return `${side} vyhrává.`;
+  const w = s.cp > 0;
+  if (a < 40) return tr('Vyrovnaná pozice.', 'Equal position.');
+  if (a < 120) return w ? tr('Bílý má malou výhodu.', 'White is slightly better.') : tr('Černý má malou výhodu.', 'Black is slightly better.');
+  if (a < 300) return w ? tr('Bílý má jasnou výhodu.', 'White is clearly better.') : tr('Černý má jasnou výhodu.', 'Black is clearly better.');
+  return w ? tr('Bílý vyhrává.', 'White is winning.') : tr('Černý vyhrává.', 'Black is winning.');
+}
+
+/** Šance na výhru bílého v % (vzorec jako Lichess). */
+export function winPct(s: Score): number {
+  const cp = Math.max(-1000, Math.min(1000, s.cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
 }

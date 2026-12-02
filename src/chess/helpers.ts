@@ -1,4 +1,5 @@
 import { Chess } from 'chess.js';
+import { lang } from '../i18n';
 
 /** Přehraje UCI tahy od výchozí pozice. Neplatné tahy přeskočí (ochrana proti poškozenému uložení). */
 export function replay(moves: string[], startFen?: string): Chess {
@@ -21,6 +22,9 @@ export function uciToObj(uci: string) {
 export function toCzech(san: string) {
   return san.replace(/[KQRBN]/g, (p) => ({ K: 'K', Q: 'D', R: 'V', B: 'S', N: 'J' })[p]!);
 }
+
+/** Zápis tahu podle jazyka (česky K D V S J, anglicky K Q R B N). */
+export const nota = (san: string) => (lang() === 'cs' ? toCzech(san) : san);
 
 export function sanList(moves: string[], startFen?: string): string[] {
   const c = new Chess(startFen);
