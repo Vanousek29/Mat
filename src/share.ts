@@ -1,7 +1,6 @@
 // Sdílení textu (PGN) a ukládání souborů (záloha) – v APK přes nativní sdílení, na webu přes prohlížeč.
 import { Capacitor } from '@capacitor/core';
 import { Share } from '@capacitor/share';
-import { Directory, Encoding, Filesystem } from '@capacitor/filesystem';
 
 export async function shareText(text: string, title: string): Promise<'shared' | 'copied' | 'failed'> {
   try {
@@ -28,8 +27,8 @@ export async function shareText(text: string, title: string): Promise<'shared' |
 export async function saveFile(name: string, content: string, mime = 'application/json'): Promise<boolean> {
   try {
     if (Capacitor.isNativePlatform()) {
-      const res = await Filesystem.writeFile({ path: name, data: content, directory: Directory.Cache, encoding: Encoding.UTF8 });
-      await Share.share({ title: name, files: [res.uri], dialogTitle: name });
+      // v APK pošleme zálohu jako text přes sdílení (Disk Google, e-mail, poznámky…)
+      await Share.share({ title: name, text: content, dialogTitle: name });
       return true;
     }
     const url = URL.createObjectURL(new Blob([content], { type: mime }));
